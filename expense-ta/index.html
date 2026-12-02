@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2bd8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>செலவுகள்</title>
+<style>
+/*
+VOICE: quick, calm pocket tool; nothing extra on screen
+IDEA: a pocket ledger slip you scribble on in five seconds
+PICTURE: the big amount figure is the picture
+COLOUR and TYPE: white, ink, one ultramarine accent; system sans
+LAYOUT: one column, max 520px, bottom tab bar
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#6b6872,#9a98a8);--line:light-dark(#e4e2ea,#262838);--soft:light-dark(#f3f3f7,#171a2a);--acc:light-dark(#1d2bd8,#8f98ff);--onacc:light-dark(#ffffff,#0d0e18);--warn:light-dark(#a35a00,#f2b45c);--warnbg:light-dark(#fff3e0,#2a2010);--bad:light-dark(#c0262d,#ff8a8f)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Noto Sans Tamil","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:0 auto;padding:12px 16px calc(84px + env(safe-area-inset-bottom))}
+section{display:none}section.on{display:block}
+h2{font-size:20px;font-weight:600;margin:6px 0 12px}
+h3{font-size:15px;font-weight:600;margin:20px 0 8px;color:var(--mut)}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-weight:600;border-radius:9px;min-height:40px}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #0002}
+.amt{width:100%;border:0;background:none;color:var(--ink);font-size:clamp(40px,14vw,60px);font-weight:600;text-align:center;padding:10px 0 2px;outline:none;font-variant-numeric:tabular-nums}
+.amt:focus{border-bottom:2px solid var(--acc)}
+.amt::placeholder{color:var(--line)}
+.err{color:var(--bad);font-size:13px;text-align:center;min-height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;border-radius:999px;padding:0 14px;min-height:38px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.chip.ghost{color:var(--mut);border-style:dashed}
+.cur{justify-content:center}.cur .chip{min-width:84px;font-weight:600}
+label.l{display:block;font-size:13px;color:var(--mut);margin:16px 0 6px}
+input.f,select.f{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:0 14px;min-height:46px}
+input.f:focus,select.f:focus{outline:2px solid var(--acc);outline-offset:1px}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font:inherit;font-weight:600;font-size:17px;min-height:52px;margin-top:18px}
+.btn2{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;border-radius:12px;min-height:44px;padding:0 14px}
+.link{border:0;background:none;color:var(--acc);font:inherit;font-size:14px;padding:10px 0}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.card{background:var(--soft);border-radius:16px;padding:16px}
+.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--mut);font-size:13px}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tot .card{padding:12px}.tot b{display:block;font-size:20px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;color:var(--mut);font-size:12px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.ut td{color:var(--warn)}
+.ent{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.ent .d{flex:1}.ent .d div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ent .a{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.ent .a.inc{color:var(--acc)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--mut)}
+.tag.ut{background:var(--warnbg);color:var(--warn)}
+.day{font-size:12px;color:var(--mut);margin:14px 0 0;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:130px;border:0;background:none;color:var(--mut);font:inherit;font-size:12px;min-height:60px;position:relative}
+nav button.on{color:var(--acc);font-weight:600}
+nav svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--warn);color:#fff;border-radius:999px;font-size:11px;min-width:18px;padding:0 5px;line-height:18px;font-weight:600}
+.badge:empty{display:none}
+.sortlink{display:block;text-align:center;margin-top:14px;color:var(--warn);background:var(--warnbg);border:0;font:inherit;font-size:14px;border-radius:12px;width:100%;min-height:44px}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.sheet>div{background:var(--bg);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.li span{flex:1}.li.hid span{color:var(--mut);text-decoration:line-through}
+.ib{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-width:40px;min-height:40px;font:inherit;font-size:13px;padding:0 8px}
+.warnbar{background:var(--warnbg);color:var(--warn);font-size:13px;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:none}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="warnbar" id="warnbar" data-t="storageWarn"></div>
+
+<section id="s-add" class="on">
+  <div class="seg" id="typeSeg"><button data-v="exp" class="on" data-t="expense"></button><button data-v="inc" data-t="income"></button></div>
+  <input class="amt" id="amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount">
+  <div class="err" id="amtErr"></div>
+  <div class="chips cur" id="curChips"></div>
+  <label class="l" for="desc" data-t="desc"></label>
+  <input class="f" id="desc" list="descList" autocomplete="off">
+  <datalist id="descList"></datalist>
+  <label class="l" data-t="header"></label>
+  <div class="chips" id="headChips"></div>
+  <label class="l" id="fromLbl" data-t="paidFrom"></label>
+  <div class="chips" id="fromChips"></div>
+  <div id="dateWrap"><button class="link" id="dateBtn"></button><input class="f" id="dateIn" type="datetime-local" style="display:none"></div>
+  <button class="btn" id="saveBtn" data-t="save"></button>
+  <button class="sortlink" id="sortLink"></button>
+</section>
+
+<section id="s-sort">
+  <h2 data-t="sort"></h2>
+  <div id="sortBody"></div>
+</section>
+
+<section id="s-hist">
+  <h2 data-t="history"></h2>
+  <div class="chips" id="presets"></div>
+  <div class="row" style="margin-top:10px">
+    <div><label class="l" for="dFrom" data-t="from" style="margin-top:0"></label><input class="f" type="date" id="dFrom"></div>
+    <div><label class="l" for="dTo" data-t="to" style="margin-top:0"></label><input class="f" type="date" id="dTo"></div>
+  </div>
+  <div id="histTot" style="margin-top:14px"></div>
+  <div id="histSum"></div>
+  <div class="row" style="margin-top:16px"><button class="btn2" id="expRange" data-t="exportRange"></button><button class="btn2" id="expAll" data-t="exportAll"></button></div>
+  <div id="histList"></div>
+</section>
+
+<section id="s-set">
+  <h2 data-t="settings"></h2>
+  <h3 data-t="headers"></h3>
+  <div id="headList"></div>
+  <div class="row" style="margin-top:8px"><input class="f" id="newHead"><button class="btn2" style="flex:0 0 auto" id="addHead" data-t="addNew"></button></div>
+  <h3 data-t="paidFroms"></h3>
+  <div id="fromList"></div>
+  <div class="row" style="margin-top:8px"><input class="f" id="newFrom"><button class="btn2" style="flex:0 0 auto" id="addFrom" data-t="addNew"></button></div>
+  <h3 data-t="backupH"></h3>
+  <p class="mut" data-t="backupNote"></p>
+  <div class="row"><button class="btn2" id="bkBtn" data-t="backup"></button><button class="btn2" id="rsBtn" data-t="restore"></button></div>
+  <input type="file" id="rsFile" accept=".json,application/json" style="display:none">
+  <p class="mut" id="countInfo" style="margin-top:16px"></p>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-s="add" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="add"></span></button>
+  <button data-s="sort"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg><span data-t="sort"></span><i class="badge" id="badge"></i></button>
+  <button data-s="hist"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span data-t="history"></span></button>
+  <button data-s="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span data-t="settings"></span></button>
+</nav>
+
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="xlsx.mini.min.js"></script>
+<script>
+{
+const C = {"t": {"add": "சேர்", "sort": "வகைப்படுத்து", "history": "வரலாறு", "settings": "அமைப்புகள்", "expense": "செலவு", "income": "வரவு", "desc": "விவரம்", "header": "கணக்குத் தலைப்பு", "paidFrom": "எதிலிருந்து செலுத்தியது", "receivedIn": "எதில் வந்தது", "more": "மேலும்", "less": "குறைவாக", "save": "சேமி", "saved": "சேமிக்கப்பட்டது", "changeDate": "இப்போது · தேதியை மாற்று", "toSort": "வகைப்படுத்த வேண்டியவை", "nothingToSort": "எல்லாப் பதிவுகளும் வகைப்படுத்தப்பட்டன", "skip": "தவிர்", "edit": "திருத்து", "of": "/", "tapSaves": "ஒன்றைத் தொட்டால் சேமிக்கப்படும்", "from": "முதல்", "to": "வரை", "thisMonth": "இந்த மாதம்", "lastMonth": "கடந்த மாதம்", "all": "அனைத்தும்", "exportRange": "Excel · இந்தக் காலம்", "exportAll": "Excel · அனைத்தும்", "totalExp": "செலவு", "totalInc": "வரவு", "untagged": "வகைப்படுத்தப்படாதது", "noEntries": "இந்தக் காலத்தில் பதிவுகள் இல்லை", "delete": "நீக்கு", "cancel": "ரத்து", "yes": "நீக்க மீண்டும் தொடவும்", "headers": "கணக்குத் தலைப்புகள்", "paidFroms": "செலுத்தும் வழிகள்", "addNew": "புதியது சேர்", "hide": "மறை", "show": "காட்டு", "rename": "பெயர் மாற்று", "exists": "இந்தப் பெயர் ஏற்கனவே உள்ளது", "backupH": "காப்புப் பிரதி", "backup": "காப்புப் பிரதி பதிவிறக்கு", "restore": "காப்புப் பிரதியை மீட்டெடு", "restored": "மீட்டெடுக்கப்பட்டது", "badFile": "இது காப்புப் பிரதி கோப்பு அல்ல", "backupNote": "பதிவுகள் இந்த போனில் மட்டுமே உள்ளன. ஒன்று அல்லது இரண்டு வாரத்துக்கு ஒருமுறை காப்புப் பிரதி எடுக்கவும் — Chrome தரவை அழித்தால் பதிவுகள் அழியும்.", "enterAmount": "தொகையை உள்ளிடவும்", "storageWarn": "இந்த உலாவி தரவைச் சேமிக்கவில்லை. மூடினால் பதிவுகள் அழியும்.", "exported": "Excel கோப்பு உருவாக்கப்பட்டது", "date": "தேதி", "time": "நேரம்", "type": "வகை", "amountCol": "தொகை", "currency": "நாணயம்", "summary": "சுருக்கம்", "sheetTx": "பரிவர்த்தனைகள்", "total": "மொத்தம்", "entries": "பதிவுகள்"}, "heads": ["வாடகை", "மளிகை", "வீட்டுச் செலவுப் பணம்", "அம்மா", "மனைவி", "சொந்தச் செலவு", "உணவகம்", "போக்குவரத்து", "மின் கட்டணம்", "போன் ரீசார்ஜ்", "வீட்டுக் கடன் EMI", "பொருள் EMI", "கிரெடிட் கார்டு கட்டணம்", "மற்றவை"], "froms": ["ரொக்கம்", "UPI", "வங்கிக் கணக்கு", "கார்டு"], "cur": "INR", "locale": "ta-IN", "key": "exp_ta_v1", "file": "selavugal", "curs": ["AED", "INR"]};
+const T = C.t;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const localISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const nf = new Intl.NumberFormat('en-IN', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+const fmt = n => nf.format(Math.round(n * 100) / 100);
+const dayLabel = s => new Date(s.slice(0,10) + 'T00:00').toLocaleDateString(C.locale, {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+
+let S;
+function load() {
+  try { S = JSON.parse(localStorage.getItem(C.key)); } catch (e) { S = null; }
+  if (!S || !Array.isArray(S.entries)) {
+    S = {entries: [], heads: C.heads.map(n => ({n, h:false})), froms: C.froms.map(n => ({n, h:false})), lastCur: C.cur, lastFrom: ''};
+  }
+}
+function persist() {
+  try { localStorage.setItem(C.key, JSON.stringify(S)); $('warnbar').style.display = 'none'; }
+  catch (e) { $('warnbar').style.display = 'block'; }
+}
+load();
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); } catch (e) { $('warnbar').style.display = 'block'; }
+
+document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T[el.dataset.t] || ''; });
+$('newHead').placeholder = T.addNew; $('newFrom').placeholder = T.addNew;
+
+let toastTimer;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1600); }
+
+function usage(field) { const m = {}; S.entries.forEach(e => { if (e[field]) m[e[field]] = (m[e[field]] || 0) + 1; }); return m; }
+function ordered(listName, field) {
+  const u = usage(field);
+  const vis = S[listName].filter(x => !x.h).map((x, i) => ({n: x.n, i}));
+  return vis.sort((a, b) => (u[b.n] || 0) - (u[a.n] || 0) || a.i - b.i).map(x => x.n);
+}
+function chipsHTML(names, sel, extra) {
+  return names.map(n => `<button class="chip${n === sel ? ' on' : ''}" data-n="${esc(n)}">${esc(n)}</button>`).join('') + (extra || '');
+}
+
+/* ---------- Add screen ---------- */
+const F = {type:'exp', cur:S.lastCur || C.cur, head:'', from:S.lastFrom || '', ts:null, allHeads:false, touchedHead:false, touchedFrom:false, touchedCur:false};
+const TOP = 8;
+function renderAdd() {
+  document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === F.type));
+  $('curChips').innerHTML = C.curs.map(c => `<button class="chip${c === F.cur ? ' on' : ''}" data-n="${c}">${c}</button>`).join('');
+  let heads = ordered('heads', 'head');
+  const hasMore = heads.length > TOP;
+  let shown = F.allHeads ? heads : heads.slice(0, TOP);
+  if (F.head && !shown.includes(F.head)) shown = shown.concat(F.head);
+  const more = hasMore ? `<button class="chip ghost" data-more="1">${F.allHeads ? T.less : T.more + ' (' + (heads.length - TOP) + ')'}</button>` : '';
+  $('headChips').innerHTML = chipsHTML(shown, F.head, more);
+  $('fromLbl').textContent = F.type === 'exp' ? T.paidFrom : T.receivedIn;
+  $('fromChips').innerHTML = chipsHTML(ordered('froms', 'from'), F.from);
+  $('dateBtn').textContent = F.ts ? dayLabel(F.ts) + ' ' + F.ts.slice(11) : T.changeDate;
+  const descs = []; const seen = new Set();
+  for (let i = S.entries.length - 1; i >= 0 && descs.length < 300; i--) { const d = S.entries[i].desc; const k = (d || '').toLowerCase(); if (d && !seen.has(k)) { seen.add(k); descs.push(d); } }
+  $('descList').innerHTML = descs.map(d => `<option value="${esc(d)}">`).join('');
+  updateBadge();
+}
+$('typeSeg').onclick = e => { const v = e.target.dataset.v; if (v) { F.type = v; renderAdd(); } };
+$('curChips').onclick = e => { const n = e.target.dataset.n; if (n) { F.cur = n; F.touchedCur = true; renderAdd(); } };
+$('headChips').onclick = e => {
+  if (e.target.dataset.more) { F.allHeads = !F.allHeads; renderAdd(); return; }
+  const n = e.target.dataset.n; if (n == null) return;
+  F.head = F.head === n ? '' : n; F.touchedHead = true; renderAdd();
+};
+$('fromChips').onclick = e => { const n = e.target.dataset.n; if (n == null) return; F.from = F.from === n ? '' : n; F.touchedFrom = true; renderAdd(); };
+$('desc').addEventListener('input', () => {
+  const v = $('desc').value.trim().toLowerCase(); if (!v) return;
+  for (let i = S.entries.length - 1; i >= 0; i--) {
+    const e = S.entries[i];
+    if ((e.desc || '').trim().toLowerCase() === v) {
+      if (!F.touchedHead && e.head) F.head = e.head;
+      if (!F.touchedFrom && e.from) F.from = e.from;
+      if (!F.touchedCur) F.cur = e.cur;
+      if (e.type !== F.type && !F.touchedHead) F.type = e.type;
+      renderAdd(); break;
+    }
+  }
+});
+$('dateBtn').onclick = () => { const d = $('dateIn'); d.style.display = 'block'; d.value = F.ts || localISO(new Date()); d.focus(); };
+$('dateIn').onchange = () => { F.ts = $('dateIn').value || null; $('dateIn').style.display = 'none'; renderAdd(); };
+$('amt').addEventListener('input', () => { $('amtErr').textContent = ''; });
+function parseAmt(v) { const n = parseFloat(String(v).replace(/,/g, '').trim()); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; }
+$('saveBtn').onclick = () => {
+  const amt = parseAmt($('amt').value);
+  if (!(amt > 0)) { $('amtErr').textContent = T.enterAmount; $('amt').focus(); return; }
+  S.entries.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: F.ts || localISO(new Date()), type: F.type, amt, cur: F.cur, desc: $('desc').value.trim(), head: F.head, from: F.from});
+  S.lastCur = F.cur; if (F.from) S.lastFrom = F.from;
+  persist();
+  $('amt').value = ''; $('desc').value = '';
+  Object.assign(F, {head:'', ts:null, allHeads:false, touchedHead:false, touchedFrom:false, touchedCur:false, from: S.lastFrom || '', cur: S.lastCur});
+  $('dateIn').style.display = 'none';
+  renderAdd(); toast(T.saved); $('amt').focus();
+};
+$('amt').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveBtn').click(); });
+$('sortLink').onclick = () => go('sort');
+
+/* ---------- Sort queue ---------- */
+const untagged = () => S.entries.filter(e => !e.head).sort((a, b) => b.ts.localeCompare(a.ts));
+let sortIdx = 0;
+function updateBadge() {
+  const n = untagged().length;
+  $('badge').textContent = n ? n : '';
+  $('sortLink').style.display = n ? 'block' : 'none';
+  $('sortLink').textContent = n + ' ' + T.toSort + ' →';
+}
+function renderSort() {
+  const q = untagged();
+  if (!q.length) { $('sortBody').innerHTML = `<div class="card" style="text-align:center;padding:32px 16px">✓<br>${esc(T.nothingToSort)}</div>`; updateBadge(); return; }
+  if (sortIdx >= q.length) sortIdx = 0;
+  const e = q[sortIdx];
+  $('sortBody').innerHTML = `
+    <p class="mut">${sortIdx + 1} ${esc(T.of)} ${q.length}</p>
+    <div class="card"><div class="big">${esc(e.cur)} ${fmt(e.amt)}</div>
+      <div>${esc(e.desc) || '<span class="mut">—</span>'}</div>
+      <div class="mut">${esc(e.type === 'exp' ? T.expense : T.income)} · ${esc(dayLabel(e.ts))} ${esc(e.ts.slice(11))}</div></div>
+    <label class="l">${esc(e.type === 'exp' ? T.paidFrom : T.receivedIn)}</label>
+    <div class="chips" id="qFrom">${chipsHTML(ordered('froms', 'from'), e.from)}</div>
+    <label class="l">${esc(T.header)} — ${esc(T.tapSaves)}</label>
+    <div class="chips" id="qHead">${chipsHTML(ordered('heads', 'head'), '')}</div>
+    <div class="row" style="margin-top:18px"><button class="btn2" id="qSkip">${esc(T.skip)}</button><button class="btn2" id="qEdit">${esc(T.edit)}</button></div>`;
+  $('qFrom').onclick = ev => { const n = ev.target.dataset.n; if (n == null) return; e.from = e.from === n ? '' : n; persist(); renderSort(); };
+  $('qHead').onclick = ev => { const n = ev.target.dataset.n; if (n == null) return; e.head = n; persist(); toast('✓ ' + n); renderSort(); };
+  $('qSkip').onclick = () => { sortIdx++; renderSort(); };
+  $('qEdit').onclick = () => openEditor(e, renderSort);
+  updateBadge();
+}
+
+/* ---------- History ---------- */
+const H = {from:'', to:''};
+function monthRange(off) { const d = new Date(); const a = new Date(d.getFullYear(), d.getMonth() + off, 1); const b = new Date(d.getFullYear(), d.getMonth() + off + 1, 0); return [localISO(a).slice(0,10), localISO(b).slice(0,10)]; }
+function setRange(a, b) { H.from = a; H.to = b; $('dFrom').value = a; $('dTo').value = b; renderHist(); }
+const presets = [['thisMonth', () => monthRange(0)], ['lastMonth', () => monthRange(-1)], ['all', () => { const ds = S.entries.map(e => e.ts.slice(0,10)).sort(); return ds.length ? [ds[0], ds[ds.length-1]] : monthRange(0); }]];
+$('presets').innerHTML = presets.map((p, i) => `<button class="chip" data-i="${i}">${esc(T[p[0]])}</button>`).join('');
+$('presets').onclick = e => { const i = e.target.dataset.i; if (i != null) setRange(...presets[i][1]()); };
+$('dFrom').onchange = () => { H.from = $('dFrom').value; renderHist(); };
+$('dTo').onchange = () => { H.to = $('dTo').value; renderHist(); };
+function inRange() { return S.entries.filter(e => { const d = e.ts.slice(0,10); return (!H.from || d >= H.from) && (!H.to || d <= H.to); }); }
+function sumBy(list) {
+  const tot = {}; const byHead = {};
+  C.curs.forEach(c => tot[c] = {exp:0, inc:0});
+  list.forEach(e => {
+    tot[e.cur] = tot[e.cur] || {exp:0, inc:0}; tot[e.cur][e.type] += e.amt;
+    const k = e.type + '|' + (e.head || ''); byHead[k] = byHead[k] || {}; byHead[k][e.cur] = (byHead[k][e.cur] || 0) + e.amt;
+  });
+  return {tot, byHead};
+}
+function renderHist() {
+  const list = inRange().sort((a, b) => b.ts.localeCompare(a.ts));
+  const {tot, byHead} = sumBy(list);
+  $('histTot').innerHTML = `<div class="tot">` + C.curs.map(c => `<div class="card"><span class="mut">${esc(T.totalExp)} · ${c}</span><b>${fmt(tot[c].exp)}</b><span class="mut">${esc(T.totalInc)} ${fmt(tot[c].inc)}</span></div>`).join('') + `</div>`;
+  const rowsFor = type => Object.keys(byHead).filter(k => k.startsWith(type + '|')).map(k => ({h: k.slice(4), v: byHead[k]}))
+    .sort((a, b) => (a.h === '') - (b.h === '') || a.h.localeCompare(b.h));
+  const table = (type, title) => { const r = rowsFor(type); if (!r.length) return ''; return `<h3>${esc(title)}</h3><table><thead><tr><th>${esc(T.header)}</th>${C.curs.map(c => `<th class="n">${c}</th>`).join('')}</tr></thead><tbody>` +
+    r.map(x => `<tr class="${x.h ? '' : 'ut'}"><td>${esc(x.h || T.untagged)}</td>${C.curs.map(c => `<td class="n">${x.v[c] ? fmt(x.v[c]) : '–'}</td>`).join('')}</tr>`).join('') + `</tbody></table>`; };
+  $('histSum').innerHTML = table('exp', T.expense) + table('inc', T.income);
+  if (!list.length) { $('histList').innerHTML = `<p class="mut" style="text-align:center;margin-top:24px">${esc(T.noEntries)}</p>`; return; }
+  let html = '', last = '';
+  list.forEach(e => {
+    const d = e.ts.slice(0,10);
+    if (d !== last) { html += `<div class="day">${esc(dayLabel(e.ts))}</div>`; last = d; }
+    html += `<div class="ent" data-id="${esc(e.id)}"><div class="d"><div>${esc(e.desc) || '—'}</div><div><span class="tag${e.head ? '' : ' ut'}">${esc(e.head || T.untagged)}</span> ${e.from ? `<span class="mut">${esc(e.from)}</span>` : ''}</div></div><div class="a${e.type === 'inc' ? ' inc' : ''}">${e.type === 'inc' ? '+' : ''}${esc(e.cur)} ${fmt(e.amt)}<div class="mut" style="font-weight:400">${esc(e.ts.slice(11))}</div></div></div>`;
+  });
+  $('histList').innerHTML = `<h3>${list.length} · ${esc(T.entries)}</h3>` + html;
+}
+$('histList').onclick = e => { const r = e.target.closest('.ent'); if (!r) return; const en = S.entries.find(x => x.id === r.dataset.id); if (en) openEditor(en, renderHist); };
+
+/* ---------- Editor sheet ---------- */
+function opts(listName, cur) {
+  const names = S[listName].map(x => x.n); if (cur && !names.includes(cur)) names.push(cur);
+  return `<option value="">—</option>` + names.map(n => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+}
+function openEditor(e, after) {
+  const close = () => { $('sheet').classList.remove('on'); };
+  $('sheetBody').innerHTML = `
+    <div class="seg" id="eType"><button data-v="exp" class="${e.type === 'exp' ? 'on' : ''}">${esc(T.expense)}</button><button data-v="inc" class="${e.type === 'inc' ? 'on' : ''}">${esc(T.income)}</button></div>
+    <div class="row" style="margin-top:12px"><input class="f" id="eAmt" inputmode="decimal" value="${e.amt}"><select class="f" id="eCur" style="flex:0 0 96px">${C.curs.map(c => `<option${c === e.cur ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
+    <div class="err" id="eErr"></div>
+    <label class="l">${esc(T.desc)}</label><input class="f" id="eDesc" value="${esc(e.desc)}">
+    <label class="l">${esc(T.header)}</label><select class="f" id="eHead">${opts('heads', e.head)}</select>
+    <label class="l">${esc(T.paidFrom)}</label><select class="f" id="eFrom">${opts('froms', e.from)}</select>
+    <label class="l">${esc(T.date)}</label><input class="f" type="datetime-local" id="eTs" value="${esc(e.ts)}">
+    <button class="btn" id="eSave">${esc(T.save)}</button>
+    <div class="row" style="margin-top:10px"><button class="btn2" id="eCancel">${esc(T.cancel)}</button><button class="btn2" id="eDel" style="color:var(--bad)">${esc(T.delete)}</button></div>`;
+  let type = e.type;
+  $('eType').onclick = ev => { const v = ev.target.dataset.v; if (!v) return; type = v; $('eType').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); };
+  $('eSave').onclick = () => {
+    const amt = parseAmt($('eAmt').value);
+    if (!(amt > 0)) { $('eErr').textContent = T.enterAmount; return; }
+    Object.assign(e, {type, amt, cur: $('eCur').value, desc: $('eDesc').value.trim(), head: $('eHead').value, from: $('eFrom').value, ts: $('eTs').value || e.ts});
+    persist(); close(); toast(T.saved); after && after(); updateBadge();
+  };
+  $('eCancel').onclick = close;
+  $('eDel').onclick = () => {
+    if ($('eDel').dataset.c) { S.entries = S.entries.filter(x => x !== e); persist(); close(); after && after(); updateBadge(); return; }
+    $('eDel').dataset.c = '1'; $('eDel').textContent = T.yes;
+  };
+  $('sheet').classList.add('on');
+}
+$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').classList.remove('on'); };
+
+/* ---------- Settings ---------- */
+function renderList(listName, field, el) {
+  const L = S[listName];
+  el.innerHTML = L.map((x, i) => `<div class="li${x.h ? ' hid' : ''}"><span>${esc(x.n)}</span>
+    <button class="ib" data-a="up" data-i="${i}" aria-label="Up">↑</button><button class="ib" data-a="dn" data-i="${i}" aria-label="Down">↓</button>
+    <button class="ib" data-a="rn" data-i="${i}">${esc(T.rename)}</button><button class="ib" data-a="hd" data-i="${i}">${esc(x.h ? T.show : T.hide)}</button></div>`).join('');
+  el.onclick = e => {
+    const a = e.target.dataset.a, i = +e.target.dataset.i; if (!a) return;
+    if (a === 'up' && i > 0) [L[i-1], L[i]] = [L[i], L[i-1]];
+    if (a === 'dn' && i < L.length - 1) [L[i+1], L[i]] = [L[i], L[i+1]];
+    if (a === 'hd') L[i].h = !L[i].h;
+    if (a === 'rn') {
+      const old = L[i].n; const nn = (window.prompt(T.rename, old) || '').trim();
+      if (!nn || nn === old) return;
+      if (L.some(x => x.n === nn)) { toast(T.exists); return; }
+      L[i].n = nn; S.entries.forEach(en => { if (en[field] === old) en[field] = nn; });
+      if (listName === 'froms' && S.lastFrom === old) S.lastFrom = nn;
+    }
+    persist(); renderSettings();
+  };
+}
+function addItem(listName, input) {
+  const n = input.value.trim(); if (!n) return;
+  if (S[listName].some(x => x.n.toLowerCase() === n.toLowerCase())) { toast(T.exists); return; }
+  S[listName].push({n, h:false}); input.value = ''; persist(); renderSettings(); toast(T.saved);
+}
+$('addHead').onclick = () => addItem('heads', $('newHead'));
+$('addFrom').onclick = () => addItem('froms', $('newFrom'));
+function renderSettings() {
+  renderList('heads', 'head', $('headList')); renderList('froms', 'from', $('fromList'));
+  $('countInfo').textContent = S.entries.length + ' ' + T.entries;
+}
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+$('bkBtn').onclick = () => download(new Blob([JSON.stringify(S, null, 1)], {type:'application/json'}), `${C.file}_backup_${localISO(new Date()).slice(0,10)}.json`);
+$('rsBtn').onclick = () => $('rsFile').click();
+$('rsFile').onchange = async () => {
+  const f = $('rsFile').files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.entries) || !Array.isArray(d.heads)) throw 0; S = d; S.froms = S.froms || []; persist(); toast(T.restored); renderSettings(); renderAdd(); }
+  catch (e) { toast(T.badFile); }
+  $('rsFile').value = '';
+};
+
+/* ---------- Excel export ---------- */
+function exportX(all) {
+  const list = (all ? S.entries.slice() : inRange()).sort((a, b) => a.ts.localeCompare(b.ts));
+  if (!list.length) { toast(T.noEntries); return; }
+  const cols = [T.date, T.time, T.type, T.amountCol, T.currency, T.header, T.paidFrom, T.desc];
+  const rows = list.map(e => { const [y, m, d] = e.ts.slice(0,10).split('-').map(Number); return [new Date(y, m-1, d), e.ts.slice(11), e.type === 'exp' ? T.expense : T.income, e.amt, e.cur, e.head || T.untagged, e.from, e.desc]; });
+  const ws = XLSX.utils.aoa_to_sheet([cols, ...rows], {cellDates:true, dateNF:'dd-mmm-yyyy'});
+  ws['!cols'] = [{wch:12},{wch:7},{wch:10},{wch:12},{wch:9},{wch:22},{wch:16},{wch:34}];
+  ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:rows.length, c:cols.length-1}})};
+  const {tot, byHead} = sumBy(list);
+  const sum = [[T.header, ...C.curs.map(c => T.expense + ' ' + c), ...C.curs.map(c => T.income + ' ' + c)]];
+  const heads = [...new Set(Object.keys(byHead).map(k => k.slice(4)))].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b));
+  heads.forEach(h => sum.push([h || T.untagged, ...C.curs.map(c => byHead['exp|' + h]?.[c] || 0), ...C.curs.map(c => byHead['inc|' + h]?.[c] || 0)]));
+  sum.push([T.total, ...C.curs.map(c => tot[c].exp), ...C.curs.map(c => tot[c].inc)]);
+  const ws2 = XLSX.utils.aoa_to_sheet(sum); ws2['!cols'] = [{wch:24}, ...C.curs.concat(C.curs).map(() => ({wch:14}))];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, T.sheetTx); XLSX.utils.book_append_sheet(wb, ws2, T.summary);
+  const a = list[0].ts.slice(0,10), b = list[list.length-1].ts.slice(0,10);
+  XLSX.writeFile(wb, `${C.file}_${all ? 'all' : (H.from || a) + '_to_' + (H.to || b)}.xlsx`);
+  toast(T.exported);
+}
+$('expRange').onclick = () => exportX(false);
+$('expAll').onclick = () => exportX(true);
+
+/* ---------- Navigation ---------- */
+function go(s) {
+  document.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.id === 's-' + s));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  if (s === 'add') { renderAdd(); }
+  if (s === 'sort') { sortIdx = 0; renderSort(); }
+  if (s === 'hist') { if (!H.from && !H.to) setRange(...monthRange(0)); else renderHist(); }
+  if (s === 'set') renderSettings();
+  window.scrollTo(0, 0);
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.s); };
+
+renderAdd();
+setTimeout(() => $('amt').focus(), 50);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
